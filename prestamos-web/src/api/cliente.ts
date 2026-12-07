@@ -1,4 +1,4 @@
-import type { Cliente, CondicionesCredito, Cuota, ErrorApi, Prestamo, Simulacion } from './tipos'
+import type { Cliente, CondicionesCredito, Cuota, ErrorApi, Pago, Prestamo, ProximaCuota, Simulacion } from './tipos'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
@@ -71,4 +71,8 @@ export const api = {
   crearPrestamo: (datos: CondicionesCredito & { clienteId: number }) => solicitar<Prestamo>('/prestamos', post(datos)),
   obtenerPrestamo: (id: number) => solicitar<Prestamo>(`/prestamos/${id}`),
   cuotas: (id: number) => solicitar<Cuota[]>(`/prestamos/${id}/cuotas`),
+  proximaCuota: (id: number, fecha: string) =>
+    solicitar<ProximaCuota>(`/prestamos/${id}/proxima-cuota?fecha=${encodeURIComponent(fecha)}`),
+  registrarPago: (id: number, fechaPago: string) => solicitar<Pago>(`/prestamos/${id}/pagos`, post({ fechaPago })),
+  pagos: (id: number) => solicitar<Pago[]>(`/prestamos/${id}/pagos`),
 }

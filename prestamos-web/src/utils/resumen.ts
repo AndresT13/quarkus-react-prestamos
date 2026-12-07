@@ -5,6 +5,7 @@ export interface ProximoPago {
   numeroCuota: number
   fecha: string
   valor: number
+  vencido: boolean
 }
 
 export interface Resumen {
@@ -28,9 +29,16 @@ export function calcularResumen(
   const proximoPago =
     planes
       .flatMap(({ prestamoId, cuotas }) =>
+        // La próxima a pagar es la pendiente más antigua, aunque ya esté vencida
         cuotas
-          .filter((c) => c.fechaVencimiento >= fechaHoy)
-          .map((c) => ({ prestamoId, numeroCuota: c.numero, fecha: c.fechaVencimiento, valor: c.valorCuota })),
+          .filter((c) => c.estado === 'PENDIENTE')
+          .map((c) => ({
+            prestamoId,
+            numeroCuota: c.numero,
+            fecha: c.fechaVencimiento,
+            valor: c.valorCuota,
+            vencido: c.fechaVencimiento < fechaHoy,
+          })),
       )
       .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.prestamoId - b.prestamoId)[0] ?? null
 

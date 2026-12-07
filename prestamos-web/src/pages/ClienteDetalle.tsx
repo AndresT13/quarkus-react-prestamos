@@ -86,7 +86,11 @@ export function ClienteDetalle() {
         <Indicador
           titulo="Próximo pago"
           valor={proximoPago ? formatoPesos(proximoPago.valor) : '—'}
-          detalle={proximoPago ? `${formatoFecha(proximoPago.fecha)} · préstamo #${proximoPago.prestamoId}` : undefined}
+          detalle={
+            proximoPago
+              ? `${proximoPago.vencido ? 'Vencida desde el ' : ''}${formatoFecha(proximoPago.fecha)} · préstamo #${proximoPago.prestamoId}`
+              : undefined
+          }
         />
       </div>
 

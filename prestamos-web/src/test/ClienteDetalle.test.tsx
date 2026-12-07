@@ -16,7 +16,7 @@ describe('ClienteDetalle', () => {
       if (url.endsWith('/clientes/1')) return respuestaJson({ id: 1, documento: '1020304050', nombre: 'Ana Gómez', email: 'ana@correo.com' })
       if (url.endsWith('/clientes/1/prestamos')) return respuestaJson(prestamos)
       if (url.endsWith('/prestamos/10/cuotas'))
-        return respuestaJson([{ numero: 1, fechaVencimiento: '2099-01-15', valorCuota: 110015.99, abonoCapital: 92015.99, interes: 18000, saldo: 1107984.01 }])
+        return respuestaJson([{ numero: 1, fechaVencimiento: '2099-01-15', valorCuota: 110015.99, abonoCapital: 92015.99, interes: 18000, saldo: 1107984.01, estado: 'PENDIENTE', fechaPago: null, valorMora: 0 }])
       return respuestaJson({ codigo: 'NO_ENCONTRADO', mensaje: 'no' }, 404)
     })
     vi.stubGlobal('fetch', fetchMock)
