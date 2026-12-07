@@ -1,0 +1,48 @@
+# Oracle + API Quarkus + Web React
+# Antes: cd prestamos-api && mvn package -DskipTests
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: admin123
+      APP_USER: prestamos
+      APP_USER_PASSWORD: prestamos
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api:
+    build:
+      context: ./prestamos-api
+      dockerfile: src/main/docker/Dockerfile.jvm
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      DB_USER: prestamos
+      DB_PASSWORD: prestamos
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+  web:
+    build:
+      context: ./prestamos-web
+      args:
+        # El navegador llama a la API por el puerto publicado en tu máquina
+        VITE_API_URL: http://localhost:8080
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  oracle-data:
